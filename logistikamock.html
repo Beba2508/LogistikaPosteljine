@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logistika posteljine – Mock (1 student)</title>
+  <style>
+    :root{
+      --bg:#0f0e11;           /* tamna pozadina */
+      --card:#18161b;         /* kartice */
+      --muted:#a39fb3;        /* sivi tekst */
+      --text:#f6f5f9;         /* glavni tekst */
+      --pink:#ff6fb5;         /* akcent */
+      --pink-2:#ff93c6;
+      --ok:#41d39e;
+      --warn:#ffcf5c;
+      --danger:#ff7b7b;
+      --chip:#2a2730;
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(255,111,181,.18), transparent 60%),
+                  radial-gradient(1000px 600px at 120% 10%, rgba(255,147,198,.12), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(15,14,17,.9), rgba(15,14,17,.6));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:16px 20px;}
+    .row{display:flex; gap:16px; align-items:center; flex-wrap:wrap}
+    h1{font-size:22px; margin:0; letter-spacing:.3px}
+    .pill{padding:6px 10px; border-radius:999px; background:var(--chip); color:var(--muted); font-size:12px}
+    .btn{border:0; padding:10px 14px; border-radius:12px; background:linear-gradient(180deg, var(--pink), var(--pink-2)); color:#111; font-weight:700; cursor:pointer; box-shadow:var(--shadow)}
+    .btn:disabled{opacity:.6; cursor:not-allowed}
+
+    main{max-width:1200px; margin:22px auto; padding:0 20px; display:grid; grid-template-columns: 330px 1fr; gap:18px}
+    @media (max-width: 900px){ main{ grid-template-columns: 1fr; } }
+
+    .card{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:18px; box-shadow:var(--shadow)}
+    .card h2{font-size:16px; margin:0; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.06); color:#fff}
+
+    .list{padding:10px}
+    .task{display:flex; gap:10px; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid rgba(255,255,255,.06); margin:10px 4px}
+    .task:hover{border-color: rgba(255,111,181,.5)}
+    .tag{font-size:11px; padding:4px 8px; border-radius:999px; background:var(--chip); color:var(--muted)}
+    .tag.deliver{color:#111;background: linear-gradient(180deg,#9df8d9,#41d39e)}
+    .tag.pickup{color:#111;background: linear-gradient(180deg,#ffd67a,#ffcf5c)}
+    .tag.both{color:#111;background: linear-gradient(180deg,#ffd1e8,#ff6fb5)}
+
+    .task .left{display:flex; gap:10px; align-items:center}
+    .id{font-weight:700; font-variant-numeric:tabular-nums}
+    .muted{color:var(--muted)}
+
+    .right{display:flex; gap:8px; align-items:center}
+    .btn-mini{border:1px solid rgba(255,255,255,.15); background:transparent; color:var(--text); padding:6px 8px; border-radius:10px; cursor:pointer}
+
+    .timeline{padding:10px}
+    .leg{display:flex; gap:10px; align-items:flex-start; padding:10px; margin:10px 0; border-radius:14px; background:var(--card); border:1px solid rgba(255,255,255,.06)}
+    .eta{width:70px; text-align:right; font-variant-numeric:tabular-nums; color:var(--muted)}
+    .leg .body{flex:1}
+    .title{font-weight:700}
+    .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+
+    .footer{display:flex; gap:16px; padding:12px 16px; border-top:1px solid rgba(255,255,255,.06); color:var(--muted)}
+    .kpi{background:var(--chip); padding:8px 12px; border-radius:10px; font-variant-numeric:tabular-nums; color:#fff}
+
+    dialog{border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:0; background:var(--card); color:var(--text); width:min(680px, 92vw)}
+    dialog::backdrop{background:rgba(0,0,0,.55)}
+    .modal-h{display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.06)}
+    .modal-b{padding:14px 16px;}
+    .grid{display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px}
+    @media (max-width:600px){ .grid{ grid-template-columns: 1fr; } }
+    .field{background:#121016; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px}
+    .field h4{margin:.2rem 0 .4rem 0; font-size:12px; color:var(--muted)}
+
+    .done{color:var(--ok); font-weight:700}
+    .todo{color:var(--warn); font-weight:700}
+
+    .toolbar{display:flex; gap:10px; align-items:center; padding:12px;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="row">
+        <h1>Logistika posteljine · <span class="muted">Mock</span></h1>
+        <span class="pill">Datum: <b>2025-09-17</b></span>
+        <span class="pill">Studenti: <b>1</b></span>
+        <button id="genBtn" class="btn">Predloži rutu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Lijevi panel: ulazni zadaci za dan -->
+    <section class="card">
+      <h2>Zadaci za dan</h2>
+      <div class="toolbar">
+        <span class="muted">Klikni “i” za detalje / ✔ za status.</span>
+      </div>
+      <div class="list" id="taskList"></div>
+      <div class="footer">
+        <div class="kpi">Dostave: <b id="kpiDeliver">0</b></div>
+        <div class="kpi">Preuzimanja: <b id="kpiPickup">0</b></div>
+      </div>
+    </section>
+
+    <!-- Desni panel: timeline / ruta -->
+    <section class="card">
+      <h2>Ruta & ETA (Student 1)</h2>
+      <div class="timeline" id="timeline"></div>
+      <div class="footer">
+        <div class="kpi">Start: <b>08:00</b></div>
+        <div class="kpi">Kraj: <b id="kraj">–</b></div>
+        <div class="kpi">Trajanje: <b id="trajanje">–</b></div>
+        <div class="kpi">Uk. stanica: <b id="stanice">0</b></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <dialog id="modal">
+    <div class="modal-h">
+      <div>
+        <div class="muted">Detalji zadatka</div>
+        <div id="modalTitle" style="font-weight:700"></div>
+      </div>
+      <button class="btn-mini" onclick="document.getElementById('modal').close()">Zatvori</button>
+    </div>
+    <div class="modal-b">
+      <div class="grid" id="modalGrid"></div>
+    </div>
+  </dialog>
+
+  <script>
+    // ---- 1) Ulazni podaci za SUTRA (mock) ----
+    const DATE = '2025-09-17';
+
+    // Arrivals (deliver) – format: {id, pax, note}
+    const arrivals = [
+      { id:'ZD7',  pax:0, note:'(2+1) – 1 noćenje' },
+      { id:'ZD8',  pax:2, note:'(2+1) – 2 noćenja' },
+      { id:'ZJ1',  pax:5, note:'(4+4) – 2 noćenja' },
+      { id:'ZP12', pax:2, note:'(2+2) – 6 noćenja' },
+      { id:'ZP6',  pax:2, note:'– 2 noćenja' },
+      { id:'ZP7',  pax:3, note:'3pax – 4 noćenja' },
+      { id:'ZA4',  pax:2, note:'– 3 noćenja' },
+      { id:'ZD2',  pax:2, note:'– 3 noćenja' },
+    ];
+
+    // Departures (pickup) – ids only
+    const departures = ['ZA1','ZD7','ZP11','ZP6','ZP9','ZV1','ZA4'];
+
+    // Lokacije (minimalni katalog za mock – tip služi za trajanje i posteljinu)
+    // Ako ne znamo točan tip: procjena po broju pax (<=2 studio, 3-4 1bdr, 5-6 2bdr, >6 3bdr)
+    const guessTypeByPax = (pax)=> pax<=2?'studio':(pax<=4?'1bdr':(pax<=6?'2bdr':'3bdr'));
+
+    function linenByType(t){
+      if(t==='studio') return {bracni:1, single:0};
+      if(t==='1bdr')  return {bracni:1, single:1};
+      if(t==='2bdr')  return {bracni:1, single:2};
+      return {bracni:1, single:3}; // 3bdr+
+    }
+
+    function packageForArrival(pax, type){
+      return {
+        wc_papir: 2,
+        sampon: 2*pax,
+        kapsule: pax,
+        caj_kava: 2*pax,
+        spuzvica: 1,
+        vrecica_big: 1,
+        vrecica_small: 1,
+        posteljina: linenByType(type)
+      }
+    }
+
+    const BASE_DELIVER_MIN = 8;   // osnovno vrijeme za dostavu
+    const BASE_PICKUP_MIN  = 4;   // osnovno vrijeme za preuzimanje
+    const BIG_ADD_MIN = { studio:0, '1bdr':2, '2bdr':4, '3bdr':6 };
+    const TRAVEL_MIN = 5;         // mock: prosjek između stanica u centru
+
+    // ---- 2) Priprema zadataka ----
+    let tasks = [];
+    arrivals.forEach(a=>{
+      const type = guessTypeByPax(a.pax);
+      tasks.push({ id:a.id, action:'deliver', pax:a.pax, type, note:a.note, 
+                   pkg: packageForArrival(a.pax, type), 
+                   mins: BASE_DELIVER_MIN + BIG_ADD_MIN[type], done:false });
+    });
+    departures.forEach(id=>{
+      tasks.push({ id, action:'pickup', pax:null, type:null, note:'odlazak', pkg:null, mins: BASE_PICKUP_MIN, done:false });
+    });
+
+    // Jednostavno: prvo deliveri, zatim pickupi; redoslijed se može mijenjati ručno u UI
+    // (Kasnije: nearest-neighbor po koordinatama)
+
+    // ---- 3) Render lista zadataka (lijevi panel) ----
+    const taskList = document.getElementById('taskList');
+    const kpiDeliver = document.getElementById('kpiDeliver');
+    const kpiPickup = document.getElementById('kpiPickup');
+
+    function tagCls(a){ return a==='deliver'?'deliver':(a==='pickup'?'pickup':'both'); }
+    function actionLabel(a){ return a==='deliver'?'DOSTAVA':(a==='pickup'?'PREUZIMANJE':'BOTH'); }
+
+    function renderTasks(){
+      taskList.innerHTML='';
+      let d=0,p=0;
+      tasks.forEach((t,idx)=>{
+        if(t.action==='deliver') d++; else if(t.action==='pickup') p++;
+        const el = document.createElement('div');
+        el.className='task';
+        el.innerHTML = `
+          <div class="left">
+            <span class="tag ${tagCls(t.action)}">${actionLabel(t.action)}</span>
+            <div>
+              <div class="id">${t.id} ${t.pax!=null?`· ${t.pax} pax`:''}</div>
+              <div class="muted">${t.note||''} ${t.type?`· ${t.type}`:''}</div>
+            </div>
+          </div>
+          <div class="right">
+            <button class="btn-mini" title="Info" data-idx="${idx}" data-op="info">ℹ️</button>
+            <button class="btn-mini" title="Pomakni gore" data-idx="${idx}" data-op="up">↑</button>
+            <button class="btn-mini" title="Pomakni dolje" data-idx="${idx}" data-op="down">↓</button>
+            <button class="btn-mini" title="Označi" data-idx="${idx}" data-op="toggle">${t.done?'✔️':'☐'}</button>
+          </div>
+        `;
+        taskList.appendChild(el);
+      });
+      kpiDeliver.textContent = d;
+      kpiPickup.textContent = p;
+    }
+
+    taskList.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const {idx, op} = btn.dataset;
+      const i = Number(idx);
+      if(op==='info') openModal(tasks[i]);
+      if(op==='toggle'){ tasks[i].done = !tasks[i].done; renderTasks(); buildTimeline(); }
+      if(op==='up' && i>0){ const [t]=tasks.splice(i,1); tasks.splice(i-1,0,t); renderTasks(); buildTimeline(); }
+      if(op==='down' && i<tasks.length-1){ const [t]=tasks.splice(i,1); tasks.splice(i+1,0,t); renderTasks(); buildTimeline(); }
+    });
+
+    // ---- 4) Modal s detaljima paketa ----
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalGrid = document.getElementById('modalGrid');
+
+    function field(label, val){
+      return `<div class="field"><h4>${label}</h4><div>${val}</div></div>`
+    }
+
+    function openModal(t){
+      modalTitle.textContent = `${t.id} · ${actionLabel(t.action)}${t.pax!=null?` · ${t.pax} pax`:''}`;
+      let html = '';
+      html += field('Trajanje (min)', t.mins);
+      if(t.type) html += field('Tip', t.type);
+      if(t.action==='deliver' || t.action==='both'){
+        const p = t.pkg;
+        html += field('WC papir', p.wc_papir);
+        html += field('Šampon', p.sampon);
+        html += field('Kapsule', p.kapsule);
+        html += field('Čaj/kava vrećice', p.caj_kava);
+        html += field('Spužvica', p.spuzvica);
+        html += field('Vrećice (L/M)', `${p.vrecica_big}/${p.vrecica_small}`);
+        html += field('Posteljina', `bračni: ${p.posteljina.bracni}, single: ${p.posteljina.single}`);
+      }
+      if(t.action==='pickup'){
+        html += field('Preuzimanje', 'Prljava posteljina preuzima se i vraća u P9');
+      }
+      modalGrid.innerHTML = html;
+      modal.showModal();
+    }
+
+    // ---- 5) Generiranje timeline-a i ETA ----
+    const timeline = document.getElementById('timeline');
+    const kraj = document.getElementById('kraj');
+    const trajanje = document.getElementById('trajanje');
+    const stanice = document.getElementById('stanice');
+
+    function minutesToHHMM(startHH=8, startMM=0, add=0){
+      const total = startHH*60 + startMM + add;
+      const hh = Math.floor(total/60).toString().padStart(2,'0');
+      const mm = (total%60).toString().padStart(2,'0');
+      return `${hh}:${mm}`;
+    }
+
+    function buildTimeline(){
+      // Start u 08:00 u P9; između svake stanice dodajemo TRAVEL_MIN
+      let minutes = 0; // od starta
+      const items = [];
+      items.push({ eta: minutesToHHMM(8,0,minutes), title:'Start – Petrinjska 9 (P9)', chips:['start'] });
+
+      tasks.forEach((t,idx)=>{
+        minutes += TRAVEL_MIN; // put do lokacije
+        const eta = minutesToHHMM(8,0,minutes);
+        const title = `${t.id} · ${actionLabel(t.action)}${t.pax!=null?` · ${t.pax} pax`:''}`;
+        const chips = [];
+        chips.push(t.action);
+        chips.push(`${t.mins} min`);
+        chips.push(t.done?'✔ odrađeno':'u tijeku');
+        items.push({ eta, title, chips, idx });
+        minutes += t.mins; // rad na lokaciji
+      });
+
+      minutes += TRAVEL_MIN; // povratak u P9
+      const endEta = minutesToHHMM(8,0,minutes);
+      items.push({ eta: endEta, title:'Povratak – Petrinjska 9 (P9)', chips:['end'] });
+
+      // Render
+      timeline.innerHTML = items.map((it)=>{
+        const chipsHtml = (it.chips||[]).map(c=>`<span class="tag ${c}">${c}</span>`).join('');
+        return `<div class="leg">
+          <div class="eta">${it.eta}</div>
+          <div class="body">
+            <div class="title">${it.title}</div>
+            <div class="chips">${chipsHtml}</div>
+          </div>
+          ${typeof it.idx==='number' ? `<button class="btn-mini" data-idx="${it.idx}" data-op="info">ℹ️</button>`: ''}
+        </div>`
+      }).join('');
+
+      timeline.querySelectorAll('button[data-op="info"]').forEach(btn=>{
+        btn.addEventListener('click',()=> openModal(tasks[Number(btn.dataset.idx)]) );
+      });
+
+      kraj.textContent = endEta;
+      trajanje.textContent = `${minutes} min`;
+      stanice.textContent = tasks.length;
+    }
+
+    // ---- 6) Pseudo-optimizacija rute (za demo): deliveri prvo, pa pickupi ----
+    function proposeRoute(){
+      const del = tasks.filter(t=>t.action==='deliver');
+      const pik = tasks.filter(t=>t.action==='pickup');
+      tasks = [...del, ...pik];
+      renderTasks();
+      buildTimeline();
+    }
+
+    document.getElementById('genBtn').addEventListener('click', proposeRoute);
+
+    // Init
+    renderTasks();
+    proposeRoute();
+  </script>
+</body>
+</html>
